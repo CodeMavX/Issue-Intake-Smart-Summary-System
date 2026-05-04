@@ -1,5 +1,7 @@
 # Issue Intake and Smart Summary System
 
+![UI screenshot](ui-screenshot.png)
+
 Laravel REST API plus a React (Vite + TypeScript) UI for submitting issues, filtering the queue, and storing LLM or rule-based summaries with escalation hints.
 
 ## Prerequisites
@@ -21,7 +23,7 @@ php artisan serve
 
 The API listens on `http://127.0.0.1:8000`. JSON routes are under `/api/issues`.
 
-Optional: set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, `OPENAI_BASE_URL`) in `backend/.env` for OpenAI summaries. If the key is missing or the request fails, the app uses deterministic rule-based summaries and next actions.
+Optional: set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, `OPENAI_BASE_URL`) in `backend/.env` to enable LLM-based summaries. If it’s not set (or the call fails), the backend falls back to deterministic rule-based `summary` and `next_action`.
 
 ## Frontend setup
 
@@ -60,7 +62,7 @@ Validation errors return HTTP 422 with Laravel’s standard JSON error format.
 
 - **SQLite** for local development: zero setup, sufficient for the assessment; PostgreSQL or MySQL fit production relational filtering and reporting.
 - **Laravel** handles routing, validation (`FormRequest`), Eloquent, and a thin `IssueController` delegating to `IssueSummaryService` and `EscalationEvaluator`.
-- **Summaries**: `IssueSummaryService` tries the OpenAI Chat Completions API when configured; otherwise it fills summary and next action from priority/category/title/description rules.
+- **Summaries (LLM + fallback)**: on create/update the backend produces `summary` + `next_action` via `IssueSummaryService`. If `OPENAI_API_KEY` is set it calls OpenAI; otherwise it uses rule-based defaults.
 - **Escalation**: Issues are marked `is_escalated` when they are not closed or resolved and any of: priority is critical; or priority is high and the ticket is older than 48 hours; or the ticket is older than seven days.
 
 ## Sample data
